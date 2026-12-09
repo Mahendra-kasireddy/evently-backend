@@ -89,7 +89,16 @@ export class UploadController {
       {
         acceptRanges: true,
         maxAge: '1d',
-        headers: { 'Content-Type': type },
+        headers: {
+          'Content-Type': type,
+          /*
+           * Helmet's default is `same-origin`, which stops a browser on another
+           * origin (the admin console, the web app on their dev ports) from
+           * drawing these as <img>. They are public files by design — this
+           * route is @Public — so let any origin display them.
+           */
+          'Cross-Origin-Resource-Policy': 'cross-origin',
+        },
       },
       (err?: Error) => {
         if (!err || res.headersSent) return;

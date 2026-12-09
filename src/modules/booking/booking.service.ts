@@ -4,8 +4,10 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
   forwardRef,
 } from '@nestjs/common';
+import { OccasionLook, OccasionLookService, guessArt } from '../plan/occasion-look.service';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import {
@@ -249,7 +251,23 @@ export class BookingService {
      */
     @Inject(forwardRef(() => PaymentService))
     private readonly paymentService: PaymentService,
+    /*
+     * The occasion's art and photo from the admin metadata. Optional so a
+     * test module without PlanModule still builds; views then carry the
+     * text guess.
+     */
+    @Optional() private readonly occasionLook?: OccasionLookService,
   ) {}
+
+  /** `occasionArt` + `occasionImageUrl` for a booking's occasion words. */
+  private lookOf(occasion: string | null | undefined): OccasionLook {
+    return (
+      this.occasionLook?.lookFor(occasion) ?? {
+        occasionArt: guessArt((occasion ?? '').trim().toLowerCase()),
+        occasionImageUrl: '',
+      }
+    );
+  }
 
   // ---------------------------------------------------------------------------
   // Helpers
@@ -376,6 +394,7 @@ export class BookingService {
       title: b.title,
       description: b.description,
       occasion: b.occasion,
+      ...this.lookOf(b.occasion),
       location: b.location,
       eventDate: b.eventDate,
       daysToGo: this.daysUntil(b.eventDate),
@@ -686,6 +705,7 @@ export class BookingService {
       title: booking.title,
       description: booking.description,
       occasion: booking.occasion ?? '',
+      ...this.lookOf(booking.occasion),
       location: booking.location ?? '',
       eventDate: booking.eventDate,
       guests,

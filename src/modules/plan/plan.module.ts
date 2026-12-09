@@ -1,3 +1,4 @@
+import { OccasionLookService } from './occasion-look.service';
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 
@@ -47,7 +48,7 @@ import {
     ]),
   ],
   controllers: [PlanController, AdminPlanConfigController],
-  providers: [PlanService, PlanConfigService, PlanSubmissionService],
+  providers: [PlanService, PlanConfigService, PlanSubmissionService, OccasionLookService],
   // Exported so the Home BFF can resolve the customer's latest active plan for
   // the "Current Event" card without duplicating plan persistence logic.
   /*
@@ -62,6 +63,8 @@ import {
    * has to pick the same organizers the Plan wizard would have shown, and two
    * matchers would be two answers to one question.
    */
-  exports: [PlanSubmissionService, PlanConfigService, PlanService],
+  /* OccasionLookService: bookings and quote requests name an occasion in words;
+     this turns those into the admin's art and photo. */
+  exports: [PlanSubmissionService, PlanConfigService, PlanService, OccasionLookService],
 })
 export class PlanModule {}

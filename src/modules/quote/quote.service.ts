@@ -4,7 +4,9 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  Optional,
 } from '@nestjs/common';
+import { OccasionLookService, guessArt } from '../plan/occasion-look.service';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
 import {
@@ -220,6 +222,8 @@ export class QuoteService {
     private readonly organizerService: OrganizerService,
     private readonly planService: PlanService,
     private readonly notificationService: NotificationService,
+    /** The occasion's art and photo from the admin metadata (optional in tests). */
+    @Optional() private readonly occasionLook?: OccasionLookService,
   ) {}
 
   // ---------------------------------------------------------------------------
@@ -1117,6 +1121,10 @@ export class QuoteService {
         (r.customer as unknown as { name?: string } | null)?.name,
       ),
       occasion: r.occasion,
+      ...(this.occasionLook?.lookFor(r.occasion) ?? {
+        occasionArt: guessArt((r.occasion ?? '').trim().toLowerCase()),
+        occasionImageUrl: '',
+      }),
       when: r.when,
       where: r.where,
       guests: r.guests,

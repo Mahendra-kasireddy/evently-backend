@@ -9,6 +9,7 @@ import { Invitation, InvitationSchema } from '../invitation/schemas/invitation.s
 import { PaymentOrder, PaymentOrderSchema } from '../payment/schemas/payment-order.schema';
 import { PaymentModule } from '../payment/payment.module';
 import { QuoteModule } from '../quote/quote.module';
+import { PlanModule } from '../plan/plan.module';
 import { CouponModule } from '../coupon/coupon.module';
 import { OrganizerModule } from '../organizer/organizer.module';
 import { SubvendorModule } from '../subvendor/subvendor.module';
@@ -26,6 +27,8 @@ import { NotificationModule } from '../notification/notification.module';
       { name: PaymentOrder.name, schema: PaymentOrderSchema },
     ]),
     QuoteModule,
+    // For OccasionLookService: the occasion's art and photo on every booking view.
+    PlanModule,
     // Coupons are validated and spent here, never by the client.
     CouponModule,
     // Circular by nature: a payment makes a booking, and a dead booking
