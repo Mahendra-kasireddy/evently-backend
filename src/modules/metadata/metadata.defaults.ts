@@ -322,8 +322,7 @@ export const customerPlanContent = {
       'Eco-friendly setup',
       'Kids play zone',
     ],
-    placeholder:
-      'e.g. Surprise drone petal-shower during the garland exchange, marigold theme, a live dosa counter for the cousins…',
+    placeholder: 'Anything special you have in mind?',
   },
   budgetBanner:
     'Budget is optional. Share a rough range to help organizers tailor quotes, or skip it — you compare and pick what fits either way.',

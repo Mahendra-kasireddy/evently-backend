@@ -194,6 +194,22 @@ export class OrganizerService {
     return this.toPublicView(organizer);
   }
 
+  /**
+   * Public views of these organizers, in the order given. Inactive or unknown
+   * ids are dropped, so a wishlisted organizer who went offline leaves the
+   * list rather than showing a card that cannot be opened.
+   */
+  async findPublicByIds(ids: string[]): Promise<PublicOrganizerView[]> {
+    const valid = ids.filter((id) => Types.ObjectId.isValid(id));
+    if (valid.length === 0) return [];
+    const docs = await this.organizerModel.find({ _id: { $in: valid }, active: true }).exec();
+    const byId = new Map(docs.map((d) => [d._id.toString(), d]));
+    return valid.flatMap((id) => {
+      const doc = byId.get(id);
+      return doc ? [this.toPublicView(doc as unknown as OrganizerProfileDocument)] : [];
+    });
+  }
+
   /** The organizer profile owned by a given user account (null if none). */
   findByUser(userId: string): Promise<OrganizerProfileDocument | null> {
     if (!Types.ObjectId.isValid(userId)) return Promise.resolve(null);

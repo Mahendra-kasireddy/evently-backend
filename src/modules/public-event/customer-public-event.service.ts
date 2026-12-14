@@ -85,10 +85,7 @@ export function liveStreamFilter(
  */
 export function notEndedBy(now: Date): FilterQuery<PublicEventDocument> {
   return {
-    $or: [
-      { endDateTime: { $gt: now } },
-      { endDateTime: null, startDateTime: { $gt: now } },
-    ],
+    $or: [{ endDateTime: { $gt: now } }, { endDateTime: null, startDateTime: { $gt: now } }],
   };
 }
 
@@ -289,6 +286,30 @@ export class CustomerPublicEventService implements OnModuleInit {
       .exec();
   }
 
+  /**
+   * These events as cards, in the order given — published ones only, by the
+   * same filter as the catalogue. Used by the wishlist.
+   */
+  async cardsByIds(ids: string[]) {
+    const valid = ids.filter((id) => Types.ObjectId.isValid(id));
+    if (valid.length === 0) return [];
+    const docs = await this.eventModel
+      .find({ _id: { $in: valid }, status: { $in: PUBLIC_STATUSES } })
+      .exec();
+    const byId = new Map(docs.map((d) => [d._id.toString(), d]));
+    const ordered = valid.flatMap((id) => {
+      const doc = byId.get(id);
+      return doc ? [doc as unknown as PublicEventDocument] : [];
+    });
+    return Promise.all(ordered.map((d) => this.card(d)));
+  }
+
+  /** Whether a customer may see (and so save) this event. */
+  async isPublic(id: string): Promise<boolean> {
+    if (!Types.ObjectId.isValid(id)) return false;
+    return (await this.eventModel.exists({ _id: id, status: { $in: PUBLIC_STATUSES } })) != null;
+  }
+
   /** One row in a list: what a card needs, and nothing the organizer owns. */
   private async card(event: PublicEventDocument) {
     const types = await this.typeModel.find({ event: event._id, archived: false }).exec();
@@ -297,6 +318,8 @@ export class CustomerPublicEventService implements OnModuleInit {
     const sale = saleStateOf(event, types, now);
     const buyable = types.filter((t) => isOnSale(event, t, now));
     const prices = buyable.length ? buyable.map((t) => t.price) : types.map((t) => t.price);
+    /* Tickets out so far — a count only, for the "people joined" faces. */
+    const goingCount = (await this.soldCounts([event._id])).get(event._id.toString()) ?? 0;
 
     return {
       id: event._id.toString(),
@@ -309,6 +332,7 @@ export class CustomerPublicEventService implements OnModuleInit {
       venueName: event.venue?.name ?? '',
       city: event.venue?.city ?? '',
       startingPrice: prices.length ? Math.min(...prices) : 0,
+      goingCount,
       /* Sold out means no seats — not "sales closed" or "opens Friday",
          which are their own states below. */
       soldOut: sale.state === 'sold_out',
@@ -349,6 +373,9 @@ export class CustomerPublicEventService implements OnModuleInit {
       : { hasTicket: false, checkedIn: false };
 
     const alreadyHeld = userId ? await this.heldByCustomer(event._id, userId) : new Map();
+    /* How many tickets are out — the "N people joined" line. A count only:
+       who bought them is nobody else's business. */
+    const goingCount = (await this.soldCounts([event._id])).get(event._id.toString()) ?? 0;
 
     return {
       id: event._id.toString(),
@@ -368,6 +395,7 @@ export class CustomerPublicEventService implements OnModuleInit {
       saleState: sale.state,
       salesOpenAt: sale.opensAt,
       canBook: isSelling(event),
+      goingCount,
 
       ticketTypes: types.map((t) => ({
         id: t._id.toString(),

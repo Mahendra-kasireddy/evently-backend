@@ -81,6 +81,19 @@ export class PackageService {
     return this.toCustomerViews(await this.findActive());
   }
 
+  /** These packages as cards, in the order given; retired ones drop out. */
+  async findActiveByIds(ids: string[]): Promise<PublicPackageView[]> {
+    const valid = ids.filter((id) => Types.ObjectId.isValid(id));
+    if (valid.length === 0) return [];
+    const docs = await this.packageModel.find({ _id: { $in: valid }, active: true }).exec();
+    const byId = new Map(docs.map((d) => [d._id.toString(), d]));
+    const ordered = valid.flatMap((id) => {
+      const doc = byId.get(id);
+      return doc ? [doc as unknown as PackageDocument] : [];
+    });
+    return this.toCustomerViews(ordered);
+  }
+
   /**
    * Package documents as their cards read them.
    *

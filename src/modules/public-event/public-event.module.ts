@@ -43,6 +43,6 @@ import { EventMemoryService } from './event-memory.service';
   ],
   controllers: [OrganizerPublicEventController, CustomerPublicEventController],
   providers: [PublicEventService, CustomerPublicEventService, EventMemoryService],
-  exports: [PublicEventService],
+  exports: [PublicEventService, CustomerPublicEventService],
 })
 export class PublicEventModule {}

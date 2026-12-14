@@ -3,7 +3,10 @@ import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
 
 import { OrganizerService } from '../organizer/organizer.service';
-import { OnboardingStatus, OrganizerProfileDocument } from '../organizer/schemas/organizer-profile.schema';
+import {
+  OnboardingStatus,
+  OrganizerProfileDocument,
+} from '../organizer/schemas/organizer-profile.schema';
 import {
   PlanServiceCategory,
   PlanServiceCategoryDocument,
@@ -51,7 +54,7 @@ export interface MatchedOrganizer {
   score: number;
   // True for Evently's own concierge fallback (always shown last).
   concierge: boolean;
-  // Card photo: cover, else first gallery shot, else profile photo; '' if none.
+  // Card photo: profile photo, else cover, else first gallery shot; '' if none.
   imageUrl: string;
   // Passed admin verification (onboarding approved).
   verified: boolean;
@@ -310,7 +313,7 @@ export class PlanService {
         reasons,
         score: Math.round(score),
         concierge: !!o.concierge,
-        imageUrl: o.coverPhoto?.url || o.gallery?.[0]?.url || o.profilePhoto?.url || '',
+        imageUrl: o.profilePhoto?.url || o.coverPhoto?.url || o.gallery?.[0]?.url || '',
         verified: o.onboardingStatus === OnboardingStatus.APPROVED,
       };
       return { view, o, locScore };

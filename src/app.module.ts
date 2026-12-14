@@ -36,6 +36,7 @@ import { CouponModule } from './modules/coupon/coupon.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { PublicEventModule } from './modules/public-event/public-event.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { WishlistModule } from './modules/wishlist/wishlist.module';
 import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
 
 @Module({
@@ -98,6 +99,7 @@ import { JwtAuthGuard } from './modules/auth/guards/jwt-auth.guard';
     CouponModule,
     PaymentModule,
     PublicEventModule,
+    WishlistModule,
     AdminModule,
     // ChatModule — still a stub
   ],

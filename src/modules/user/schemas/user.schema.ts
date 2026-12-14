@@ -158,6 +158,14 @@ export class User {
    */
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Package' }], default: [] })
   savedPackages: Types.ObjectId[];
+
+  /** Organizers on the customer's wishlist — same rules as saved packages. */
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'OrganizerProfile' }], default: [] })
+  savedOrganizers: Types.ObjectId[];
+
+  /** Public events on the customer's wishlist. */
+  @Prop({ type: [{ type: Types.ObjectId, ref: 'PublicEvent' }], default: [] })
+  savedEvents: Types.ObjectId[];
 }
 
 export const UserSchema = SchemaFactory.createForClass(User);
