@@ -19,6 +19,7 @@
     "seed:demo": "ts-node scripts/seed.ts",
     "reset:data": "ts-node scripts/reset-data.ts",
     "assets:cleanup": "ts-node scripts/assets-cleanup.ts",
+    "assets:migrate-local": "ts-node scripts/migrate-local-uploads.ts",
     "check:user": "ts-node scripts/check-user.ts",
     "invite:admin": "ts-node scripts/invite-admin.ts",
     "test": "jest --passWithNoTests",
