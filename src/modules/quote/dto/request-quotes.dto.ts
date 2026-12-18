@@ -1,4 +1,14 @@
-import { IsArray, IsMongoId, IsOptional, IsString, MaxLength, MinLength } from 'class-validator';
+import { EventSpecsDto } from './event-specs.dto';
+import { Type } from 'class-transformer';
+import {
+  IsArray,
+  IsMongoId,
+  IsOptional,
+  IsString,
+  MaxLength,
+  MinLength,
+  ValidateNested,
+} from 'class-validator';
 
 /** The hero-draft fields submitted by "Get quotes". */
 export class RequestQuotesDto {
@@ -57,4 +67,10 @@ export class RequestQuotesDto {
   @IsString()
   @MaxLength(5000)
   ideas?: string;
+
+  /** Venue, setting, time of day and style — see EventSpecsDto. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => EventSpecsDto)
+  specs?: EventSpecsDto;
 }

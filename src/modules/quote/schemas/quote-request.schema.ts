@@ -1,3 +1,4 @@
+import { EventSpecs, EventSpecsSchema } from './event-specs.schema';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { idJsonTransform } from '../../../common/utils/id-transform';
 import { HydratedDocument, Types } from 'mongoose';
@@ -67,6 +68,10 @@ export class QuoteRequest {
 
   @Prop({ trim: true, default: '', maxlength: 5000 })
   ideas: string;
+
+  /** Venue, setting, time of day and style — '' where the customer did not say. */
+  @Prop({ type: EventSpecsSchema, default: () => ({}) })
+  specs: EventSpecs;
 
   /**
    * The organizers this request was actually sent to.

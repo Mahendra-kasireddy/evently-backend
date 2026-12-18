@@ -1,5 +1,14 @@
+import { EventSpecsDto } from '../../quote/dto/event-specs.dto';
 import { Type } from 'class-transformer';
-import { ArrayUnique, IsArray, IsDate, IsOptional, IsString, MaxLength } from 'class-validator';
+import {
+  ArrayUnique,
+  IsArray,
+  IsDate,
+  IsOptional,
+  IsString,
+  MaxLength,
+  ValidateNested,
+} from 'class-validator';
 
 /**
  * Payload for saving a draft or creating/updating a plan. All fields optional so
@@ -47,4 +56,10 @@ export class UpsertPlanDto {
   @IsString({ each: true })
   @MaxLength(60, { each: true })
   categories?: string[];
+
+  /** Venue, setting, time of day and style — see EventSpecsDto. */
+  @IsOptional()
+  @ValidateNested()
+  @Type(() => EventSpecsDto)
+  specs?: EventSpecsDto;
 }

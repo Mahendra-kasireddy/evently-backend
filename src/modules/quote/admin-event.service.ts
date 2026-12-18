@@ -1,3 +1,4 @@
+import { specsOf } from './schemas/event-specs.schema';
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model, Types } from 'mongoose';
@@ -152,6 +153,7 @@ export class AdminEventService {
       budget: request.budget,
       categories: request.categories ?? [],
       ideas: request.ideas,
+      specs: specsOf(request.specs),
       quotes: quotations.map((q) => {
         const org = q.organizer as unknown as { name?: string; tier?: string } | null;
         return {

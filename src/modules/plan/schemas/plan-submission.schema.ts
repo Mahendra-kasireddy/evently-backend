@@ -1,3 +1,4 @@
+import { EventSpecs, EventSpecsSchema } from '../../quote/schemas/event-specs.schema';
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { idJsonTransform } from '../../../common/utils/id-transform';
 import { HydratedDocument, Types } from 'mongoose';
@@ -54,6 +55,10 @@ export class PlanSubmission {
 
   @Prop({ trim: true, default: '', maxlength: 5000 })
   ideas: string;
+
+  /** Venue, setting, time of day and style — '' where the customer did not say. */
+  @Prop({ type: EventSpecsSchema, default: () => ({}) })
+  specs: EventSpecs;
 
   // Selected service-category keys (references plan_service_categories.key).
   @Prop({ type: [String], default: [] })

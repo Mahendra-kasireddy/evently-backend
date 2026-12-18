@@ -1,3 +1,4 @@
+import { specsOf } from './schemas/event-specs.schema';
 import {
   BadRequestException,
   ForbiddenException,
@@ -380,6 +381,7 @@ export class QuoteService {
       budget: dto.budget ?? '',
       categories: dto.categories ?? [],
       ideas: dto.ideas ?? '',
+      specs: specsOf(dto.specs),
       recipients,
       closesAt: closingDate(),
     });
@@ -484,6 +486,7 @@ export class QuoteService {
       budget: dto.budget ?? '',
       categories: dto.categories ?? [],
       ideas: dto.ideas ?? '',
+      specs: specsOf(dto.specs),
       // Recorded the same way a broadcast records six, so every request
       // answers "who was this sent to" the same way.
       recipients,
@@ -741,6 +744,7 @@ export class QuoteService {
       budget: request.budget,
       categories: request.categories,
       ideas: request.ideas,
+      specs: specsOf(request.specs),
       status: request.status,
       createdAt: request.createdAt,
       quotations: quotations.map((q) => this.quotationView(q)),
@@ -976,6 +980,7 @@ export class QuoteService {
     if (dto.budget !== undefined) request.budget = dto.budget.trim();
     if (dto.categories !== undefined) request.categories = dto.categories;
     if (dto.ideas !== undefined) request.ideas = dto.ideas.trim();
+    if (dto.specs !== undefined) request.specs = specsOf(dto.specs);
 
     const live = await this.quotationModel
       .find({
@@ -1131,6 +1136,7 @@ export class QuoteService {
       budget: r.budget,
       categories: r.categories,
       ideas: r.ideas,
+      specs: specsOf(r.specs),
       status: r.status,
       createdAt: r.createdAt,
       myQuotation: byRequest.has(r._id.toString())
